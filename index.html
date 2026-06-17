@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Meu Aquário Mágico - Treino Front-End</title>
+    <style>
+      /* --- AQUI COMEÇA O NOSSO DESIGN E TINTAS (CSS) --- */
+
+      /* 1. CONFIGURAÇÃO DA TELA INTEIRA (BODY) */
+      body {
+        font-family: "Arial", sans-serif; /* Uma letra limpa e bonita. */
+        background-color: #e0f2f1; /* Um fundo verde-água bem clarinho para combinar com o tema marinho. */
+        display: flex; /* Transforma a tela num sistema inteligente de alinhamento. */
+        flex-direction: column; /* Coloca os elementos um embaixo do outro (título, botões, aquário). */
+        align-items: center; /* Centraliza tudo de forma horizontal (esquerda/direita). */
+        padding: 20px; /* Deixa um espaço para o conteúdo não raspar nas bordas da tela. */
+        margin: 0; /* Remove margens invisíveis do navegador que costumam atrapalhar. */
+      }
+
+      h1 {
+        color: #006064; /* Um azul marinho bem escuro para o título. */
+      }
+
+      /* 2. O CONTÊINER DOS BOTÕES */
+      .botoes-container {
+        margin-bottom: 20px; /* Empurra o aquário para baixo, deixando um espaço livre. */
+        display: flex; /* Coloca os botões um ao lado do outro. */
+        gap: 15px; /* Deixa um espacinho de separação entre os botões. */
+      }
+
+      /* 3. ESTILO DOS BOTÕES */
+      button {
+        background-color: #00838f; /* Cor de fundo do botão (azul ciano escuro). */
+        color: white; /* Cor do texto dentro do botão (branco). */
+        border: none; /* Remove aquela borda cinza feia que vem de fábrica. */
+        padding: 10px 20px; /* Altura e largura internas do botão para ele ficar gordinho. */
+        font-size: 16px; /* Tamanho da letra. */
+        border-radius: 20px; /* Deixa os cantos do botão bem arredondados (estilo pílula). */
+        cursor: pointer; /* Faz o ponteiro do mouse virar aquela "mãozinha" de clique. */
+        transition: 0.3s; /* Faz qualquer mudança de cor acontecer de forma suave, sem piscar. */
+      }
+
+      /* Efeito Hover: O que acontece quando o mouse passa por cima do botão */
+      button:hover {
+        background-color: #00bcd4; /* O botão brilha com um azul mais claro! */
+        transform: scale(
+          1.05
+        ); /* O botão cresce um tiquinho de nada, dando efeito de clique. */
+      }
+
+      /* 4. O AQUÁRIO (O NOSSO CONTAINER FLEX INTERNO) */
+      #aquario {
+        width: 500px; /* Largura do nosso aquário. */
+        height: 300px; /* Altura do nosso aquário. */
+        background: linear-gradient(
+          to bottom,
+          #4fc3f7,
+          #0288d1
+        ); /* Um efeito degradê lindo: começa azul claro e vai escurecendo! */
+        border: 8px solid #b2ebf2; /* Uma borda grossa que imita o vidro do aquário. */
+        border-radius: 15px; /* Pontas do aquário levemente arredondadas. */
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2); /* Uma sombra escura atrás para dar efeito 3D de profundidade. */
+        position: relative; /* O segredo mágico! Permite que os peixes nadem livremente aqui dentro sem fugir. */
+        overflow: hidden; /* Se algo tentar sair do aquário, fica invisível (não vaza da caixa). */
+      }
+
+      /* 5. OS PEIXINHOS (CRIADOS PELO JAVASCRIPT) */
+      .peixe {
+        width: 40px; /* Tamanho do peixinho. */
+        height: 25px; /* Altura do peixinho (formato oval). */
+        border-radius: 50%; /* Transforma o quadrado em uma forma oval de peixe. */
+        position: absolute; /* Permite posicionar o peixe em qualquer coordenada (X, Y) lá dentro. */
+        transition: all 0.5s ease; /* Faz o peixe deslizar suavemente quando mudar de lugar. */
+      }
+
+      /* 6. A COMIDA DOS PEIXES */
+      .comida {
+        width: 8px; /* Uma bolinha bem pequena. */
+        height: 8px;
+        background-color: #ffb74d; /* Cor de ração (laranja). */
+        border-radius: 50%; /* Redondinha. */
+        position: absolute; /* Flutua no aquário. */
+        animation: cairComida 2s linear forwards; /* Ativa uma animação para a ração cair! */
+      }
+
+      /* Animação CSS para fazer a ração cair do topo até o fundo */
+      @keyframes cairComida {
+        0% {
+          top: 0px;
+          opacity: 1;
+        } /* Começa no topo do aquário visível. */
+        90% {
+          top: 280px;
+          opacity: 1;
+        } /* Chega no fundo do aquário. */
+        100% {
+          top: 280px;
+          opacity: 0;
+        } /* Some (peixe comeu ou sumiu na areia). */
+      }
+    </style>
+    /* --- FIM DA CAIXA DE DESIGN (CSS) --- */
+  </head>
+
+  <body>
+    <h1>Meu Aquário Mágico 🐠</h1>
+
+    <div class="botoes-container">
+      <button id="btn-peixe">Adicionar Peixe 🐟</button>
+      <button id="btn-alimentar">Alimentar Peixes 🌟</button>
+    </div>
+
+    <div id="aquario"></div>
+
+    <script>
+      /* --- AQUI COMEÇA O CÉREBRO E A LÓGICA (JAVASCRIPT) --- */
+
+      // 1. Criamos "apelidos" para achar os elementos do HTML aqui no JavaScript
+      const aquario = document.querySelector("#aquario");
+      const btnPeixe = document.querySelector("#btn-peixe");
+      const btnAlimentar = document.querySelector("#btn-alimentar");
+
+      // Uma lista de cores divertidas para os nossos peixes
+      const coresPeixes = [
+        "#ff5722",
+        "#e91e63",
+        "#9c27b0",
+        "#ffeb3b",
+        "#00e676",
+        "#ff3d00",
+      ];
+
+      // 2. FUNÇÃO PARA CRIAR UM PEIXE NOVO
+      function criarPeixe() {
+        // Cria uma tag <div> invisível no laboratório do JavaScript
+        const novoPeixe = document.createElement("div");
+
+        // Adiciona a classe "peixe" para ele se vestir com as regras que criamos lá no CSS
+        novoPeixe.classList.add("peixe");
+
+        // Escolhe uma cor aleatória da nossa lista de cores
+        const corAleatoria =
+          coresPeixes[Math.floor(Math.random() * coresPeixes.length)];
+        novoPeixe.style.backgroundColor = corAleatoria;
+
+        // Sorteia uma posição de altura (Y) aleatória dentro do aquário para o peixe começar
+        const posicaoY = Math.random() * (aquario.clientHeight - 30);
+        novoPeixe.style.top = posicaoY + "px";
+        novoPeixe.style.left = "10px"; // Todos começam no canto esquerdo
+
+        // Salva para qual lado o peixe está nadando (1 para direita, -1 para esquerda)
+        novoPeixe.dataset.direcao = "1";
+
+        // Pega o peixinho pronto do laboratório e joga ele para dentro do aquário no HTML!
+        aquario.appendChild(novoPeixe);
+
+        // Faz esse peixinho específico começar a nadar sozinho!
+        fazerPeixeNadar(novoPeixe);
+      }
+
+      // 3. FUNÇÃO QUE FAZ O PEIXE SE MOVER SOZINHO
+      function fazerPeixeNadar(peixe) {
+        // Cria um cronômetro que fica rodando repetidamente a cada 800 milissegundos
+        setInterval(() => {
+          // Descobre onde o peixe está agora na horizontal (Esquerda)
+          let atualX = parseFloat(peixe.style.left) || 0;
+          let direcao = parseInt(peixe.dataset.direcao);
+
+          // O peixe anda 40 pixels para o lado da direção dele
+          let novoX = atualX + 40 * direcao;
+
+          // Se o peixe bater na parede da DIREITA, ele muda de direção para voltar (-1)
+          if (novoX >= aquario.clientWidth - 45) {
+            direcao = -1;
+          }
+          // Se ele bater na parede da ESQUERDA, ele muda de direção para avançar (1)
+          else if (novoX <= 10) {
+            direcao = 1;
+          }
+
+          // Salva a nova direção de volta no peixe
+          peixe.dataset.direcao = direcao;
+
+          // Aplica o movimento na tela!
+          peixe.style.left = novoX + "px";
+
+          // Sorteia uma subidinha ou descidinha de leve para ele não nadar só em linha reta
+          let atualY = parseFloat(peixe.style.top);
+          let variacaoY = Math.random() * 20 - 10; // Sorteia entre -10 e +10
+          peixe.style.top =
+            Math.max(
+              10,
+              Math.min(aquario.clientHeight - 30, atualY + variacaoY),
+            ) + "px";
+        }, 800);
+      }
+
+      // 4. FUNÇÃO PARA JOGAR COMIDA NO AQUÁRIO
+      function jogarComida() {
+        // Cria a bolinha de comida no laboratório
+        const comida = document.createElement("div");
+        comida.classList.add("comida");
+
+        // Escolhe um lugar aleatório na largura do aquário para largar a comida
+        const decolagemX = Math.random() * (aquario.clientWidth - 20);
+        comida.style.left = decolagemX + "px";
+        comida.style.top = "0px"; // Começa no topo
+
+        // Joga a comida dentro do aquário
+        aquario.appendChild(comida);
+
+        // Conta 2 segundos (tempo da animação de cair) e deleta a comida para o aquário não ficar sujo
+        setTimeout(() => {
+          comida.remove();
+        }, 2000);
+      }
+
+      // 5. ESCUTADORES DE EVENTOS (Os ouvidos do site!)
+      // Avisa o JavaScript: "Fique ouvindo o botão de Adicionar Peixe. Se clicarem, chame a função criarPeixe!"
+      btnPeixe.addEventListener("click", criarPeixe);
+
+      // Avisa o JavaScript: "Fique ouvindo o botão de Alimentar. Se clicarem, chame a função jogarComida!"
+      btnAlimentar.addEventListener("click", jogarComida);
+    </script>
+  </body>
+</html>
